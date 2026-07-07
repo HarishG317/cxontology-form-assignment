@@ -138,11 +138,22 @@ function ContactForm() {
     try {
       setIsSubmitting(true);
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));  // This is a mock API call 
+      const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        });
 
-      setSuccessMessage(
-        "Thank you! Your message has been submitted successfully. A member of our team will reach out soon."
-      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(result.message || "Something went wrong. Please try again.");
+        return;
+      }
+
+      setSuccessMessage(result.message);
 
       setFormData({
         firstName: "",
